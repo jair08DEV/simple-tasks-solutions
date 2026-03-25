@@ -20,6 +20,15 @@ class Task extends Model
         return $this->hasMany(Subtask::class);
     }
 
+    protected static function booted(): void
+    {
+        static::updating(function (Task $task) {
+            if ($task->isDirty('status') && $task->status === 'terminada') {
+                $task->subtasks()->update(['status' => 'terminada']);
+            }
+        });
+    }
+
     public static array $priorities = ['alta', 'media', 'baja'];
     public static array $statuses = ['backlog', 'en_progreso', 'testing', 'terminada'];
 
